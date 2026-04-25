@@ -34,14 +34,26 @@ def webhook():
     text = data["message"].get("text", "")
     
     if text == "/start":
-        reply = "MINES SIGNAL BOT\n/mines"
+        reply = "🎰 MINES SIGNAL BOT\n\nПолучи сигнал ДО начала игры:\n/mines"
         requests.post(f"{URL}/sendMessage", json={"chat_id": chat_id, "text": reply})
         return "ok", 200
     
     if text == "/mines":
         safe = get_safe_cells(chat_id)
-        reply = f"🔹 {safe[0][0]} ряд, {safe[0][1]} клетка\n🔹 {safe[1][0]} ряд, {safe[1][1]} клетка\n🔹 {safe[2][0]} ряд, {safe[2][1]} клетка"
-        requests.post(f"{URL}/sendMessage", json={"chat_id": chat_id, "text": reply})
+        
+        msg = "💣 СИГНАЛ ДЛЯ MINES (3 МИНЫ)\n\n"
+        msg += "Клетки считаются СЛЕВА НАПРАВО:\n"
+        msg += "1 клетка — самая левая\n"
+        msg += "5 клетка — самая правая\n\n"
+        msg += "Пример: 1 ряд, 5 клетка = самая правая клетка в первом ряду\n\n"
+        msg += "Открывай эти клетки:\n\n"
+        msg += f"🔹 {safe[0][0]} ряд, {safe[0][1]} клетка (слева направо)\n"
+        msg += f"🔹 {safe[1][0]} ряд, {safe[1][1]} клетка (слева направо)\n"
+        msg += f"🔹 {safe[2][0]} ряд, {safe[2][1]} клетка (слева направо)\n\n"
+        msg += "👉 СНАЧАЛА получи сигнал, ПОТОМ начинай игру\n"
+        msg += "👉 Открывай ТОЛЬКО эти клетки"
+        
+        requests.post(f"{URL}/sendMessage", json={"chat_id": chat_id, "text": msg})
         return "ok", 200
     
     return "ok", 200
@@ -49,6 +61,3 @@ def webhook():
 @app.route("/")
 def home():
     return "OK"
-
-if __name__ == "__main__":
-    app.run()
